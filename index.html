@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Composição de Foto</title>
+    
+    <!-- Fonte Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f3f4f6;
+            --panel-bg: #ffffff;
+            --text-main: #1f2937;
+            --border-color: #e5e7eb;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: row;
+            gap: 30px;
+            background-color: var(--panel-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        @media (max-width: 860px) {
+            .container {
+                flex-direction: column;
+            }
+        }
+
+        /* Área de Controles */
+        .controls {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-width: 300px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            font-size: 14px;
+            color: #4b5563;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: #f3f4f6;
+            color: #374151;
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #e5e7eb;
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .d-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            width: fit-content;
+            margin: 0 auto;
+        }
+
+        .d-pad .btn-secondary {
+            padding: 10px;
+        }
+
+        .d-pad .up { grid-column: 2; grid-row: 1; }
+        .d-pad .left { grid-column: 1; grid-row: 2; }
+        .d-pad .right { grid-column: 3; grid-row: 2; }
+        .d-pad .down { grid-column: 2; grid-row: 3; }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-upload-label {
+            display: block;
+            text-align: center;
+            padding: 16px;
+            border: 2px dashed #9ca3af;
+            border-radius: 8px;
+            cursor: pointer;
+            color: #6b7280;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .file-upload-label:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Área de Preview Responsiva */
+        .preview-section {
+            flex: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #e5e7eb;
+            border-radius: 12px;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        .preview-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .preview-content {
+            position: absolute;
+            width: 700px;
+            height: 700px;
+            transform-origin: center center;
+            background-color: #ffffff;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .img-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .img-container img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            pointer-events: none;
+        }
+
+        .frame-overlay {
+            z-index: 10;
+            background-image: url('https://res.cloudinary.com/dr2ln0qxf/image/upload/v1773950795/2026-03-19_Moldura_Promoc%CC%A7a%CC%83o_Nio_xbix43.png');
+            background-size: cover;
+            background-position: center;
+            pointer-events: none;
+        }
+
+        /* Área delimitadora de texto ajustada para a caixa branca */
+        .text-overlay {
+            z-index: 20;
+            position: absolute;
+            bottom: 38px; /* Ajuste fino da distância da base da imagem */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 480px; /* Largura restrita para não encostar nas bordas laterais redondas */
+            height: 90px; /* Altura da caixa branca onde o texto deve ficar centralizado */
+            display: flex;
+            align-items: center; /* Centraliza verticalmente no meio da caixa */
+            justify-content: center; /* Centraliza horizontalmente */
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: #000000;
+            text-align: center;
+            line-height: 1.2;
+            word-wrap: break-word; /* Permite quebrar linha caso o texto chegue no limite */
+            pointer-events: none;
+        }
+
+        .action-export {
+            margin-top: 10px;
+            width: 100%;
+            font-size: 16px;
+            padding: 14px;
+            background-color: #10b981;
+        }
+
+        .action-export:hover {
+            background-color: #059669;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="controls">
+        <div class="control-group">
+            <label>1. Envie sua foto</label>
+            <label class="file-upload-label" for="imageUpload">
+                Clique para selecionar a imagem
+            </label>
+            <input type="file" id="imageUpload" accept="image/*">
+        </div>
+
+        <div class="control-group">
+            <label>2. Ajustes de Imagem</label>
+            <div class="btn-grid">
+                <button class="btn btn-secondary" onclick="adjustZoom(0.05)">➕ Zoom In</button>
+                <button class="btn btn-secondary" onclick="adjustZoom(-0.05)">➖ Zoom Out</button>
+            </div>
+            
+            <div class="d-pad">
+                <button class="btn btn-secondary up" onclick="adjustPosition(0, -10)">⬆️</button>
+                <button class="btn btn-secondary left" onclick="adjustPosition(-10, 0)">⬅️</button>
+                <button class="btn btn-secondary right" onclick="adjustPosition(10, 0)">➡️</button>
+                <button class="btn btn-secondary down" onclick="adjustPosition(0, 10)">⬇️</button>
+            </div>
+
+            <div class="btn-grid">
+                <button class="btn btn-secondary" onclick="toggleFlip()">↔️ Refletir</button>
+                <button class="btn btn-secondary" onclick="resetAdjustments()">🔄 Resetar</button>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label for="textInput">3. Adicione uma frase (Máx 60 caracteres)</label>
+            <input type="text" id="textInput" maxlength="60" placeholder="Digite aqui...">
+        </div>
+
+        <button class="btn action-export" onclick="exportImage()">💾 Baixar Composição</button>
+    </div>
+
+    <div class="preview-section">
+        <div class="preview-wrapper" id="previewWrapper">
+            <div class="preview-content" id="previewContent">
+                <!-- Camada da Imagem do Usuário -->
+                <div class="img-container" id="userImageContainer">
+                    <img id="userImage" src="" alt="" style="display: none;">
+                </div>
+                <!-- Camada da Moldura -->
+                <div class="layer frame-overlay"></div>
+                <!-- Camada do Texto -->
+                <div class="text-overlay" id="textDisplay"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Referências do DOM
+    const imageUpload = document.getElementById('imageUpload');
+    const userImage = document.getElementById('userImage');
+    const userImageContainer = document.getElementById('userImageContainer');
+    const textInput = document.getElementById('textInput');
+    const textDisplay = document.getElementById('textDisplay');
+    const previewWrapper = document.getElementById('previewWrapper');
+    const previewContent = document.getElementById('previewContent');
+
+    // Constantes e Estado
+    const CANVAS_SIZE = 700;
+    const FRAME_URL = 'https://res.cloudinary.com/dr2ln0qxf/image/upload/v1773950795/2026-03-19_Moldura_Promoc%CC%A7a%CC%83o_Nio_xbix43.png';
+    
+    // Coordenadas da caixa branca para o Canvas
+    const TEXT_BOX_CENTER_Y = 603; // Ponto central Y da área branca
+    const TEXT_BOX_MAX_WIDTH = 480; // Largura máxima do texto na imagem exportada
+    
+    let state = {
+        scale: 1,
+        posX: 0, 
+        posY: 0,
+        flipX: 1,
+        imgWidth: 0, 
+        imgHeight: 0,
+        imageLoaded: false
+    };
+
+    // Pré-carrega a moldura para o Canvas com tratamento CORS
+    const frameImg = new Image();
+    frameImg.crossOrigin = "anonymous";
+    frameImg.src = FRAME_URL;
+
+    // Lógica Responsiva
+    function resizePreview() {
+        const wrapperWidth = previewWrapper.clientWidth;
+        const scaleFactor = wrapperWidth / CANVAS_SIZE;
+        previewContent.style.transform = `scale(${Math.min(scaleFactor, 1)})`;
+    }
+
+    window.addEventListener('resize', resizePreview);
+    setTimeout(resizePreview, 100);
+
+    // Evento de Upload
+    imageUpload.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            const imgObj = new Image();
+            imgObj.onload = function() {
+                const ratio = imgObj.naturalWidth / imgObj.naturalHeight;
+                if (ratio > 1) { 
+                    state.imgHeight = CANVAS_SIZE;
+                    state.imgWidth = CANVAS_SIZE * ratio;
+                } else { 
+                    state.imgWidth = CANVAS_SIZE;
+                    state.imgHeight = CANVAS_SIZE / ratio;
+                }
+
+                userImage.src = event.target.result;
+                userImage.style.display = 'block';
+                state.imageLoaded = true;
+
+                userImageContainer.style.width = `${state.imgWidth}px`;
+                userImageContainer.style.height = `${state.imgHeight}px`;
+
+                resetAdjustments();
+            };
+            imgObj.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+
+    // Atualiza Texto
+    textInput.addEventListener('input', function(e) {
+        textDisplay.textContent = e.target.value;
+    });
+
+    // Funções de Controle de Imagem
+    function applyTransform() {
+        if (!state.imageLoaded) return;
+        userImageContainer.style.transform = `translate(calc(-50% + ${state.posX}px), calc(-50% + ${state.posY}px)) scale(${state.scale * state.flipX}, ${state.scale})`;
+    }
+
+    function adjustZoom(amount) {
+        if (!state.imageLoaded) return;
+        state.scale = Math.max(0.1, state.scale + amount);
+        applyTransform();
+    }
+
+    function adjustPosition(dx, dy) {
+        if (!state.imageLoaded) return;
+        state.posX += dx;
+        state.posY += dy;
+        applyTransform();
+    }
+
+    function toggleFlip() {
+        if (!state.imageLoaded) return;
+        state.flipX *= -1;
+        applyTransform();
+    }
+
+    function resetAdjustments() {
+        if (!state.imageLoaded) return;
+        state.scale = 1;
+        state.posX = 0;
+        state.posY = 0;
+        state.flipX = 1;
+        applyTransform();
+    }
+
+    // Função de quebra de linha para o Canvas
+    function getLines(ctx, text, maxWidth) {
+        if (!text) return [];
+        const words = text.split(" ");
+        const lines = [];
+        let currentLine = words[0];
+
+        for (let i = 1; i < words.length; i++) {
+            const word = words[i];
+            const width = ctx.measureText(currentLine + " " + word).width;
+            if (width < maxWidth) {
+                currentLine += " " + word;
+            } else {
+                lines.push(currentLine);
+                currentLine = word;
+            }
+        }
+        lines.push(currentLine);
+        return lines;
+    }
+
+    // Exportação via Canvas
+    function exportImage() {
+        if (!state.imageLoaded) {
+            alert("Por favor, envie uma foto primeiro.");
+            return;
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = CANVAS_SIZE;
+        canvas.height = CANVAS_SIZE;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+
+        const imgEl = new Image();
+        imgEl.onload = function() {
+            ctx.save();
+            ctx.translate((CANVAS_SIZE / 2) + state.posX, (CANVAS_SIZE / 2) + state.posY);
+            ctx.scale(state.scale * state.flipX, state.scale);
+            ctx.drawImage(imgEl, -state.imgWidth / 2, -state.imgHeight / 2, state.imgWidth, state.imgHeight);
+            ctx.restore();
+
+            if (frameImg.complete) {
+                ctx.drawImage(frameImg, 0, 0, CANVAS_SIZE, CANVAS_SIZE);
+            }
+
+            const text = textInput.value.trim();
+            if (text) {
+                ctx.font = "700 20px 'Plus Jakarta Sans', sans-serif";
+                ctx.fillStyle = "#000000";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle"; // Centraliza na coordenada Y exata
+                
+                // Quebra o texto em múltiplas linhas, caso passe da largura
+                const lines = getLines(ctx, text, TEXT_BOX_MAX_WIDTH);
+                const lineHeight = 24;
+                const totalHeight = lines.length * lineHeight;
+                
+                // Ajusta o Y inicial para manter o bloco todo centralizado na caixa branca
+                let startY = TEXT_BOX_CENTER_Y - (totalHeight / 2) + (lineHeight / 2);
+
+                lines.forEach((line, index) => {
+                    ctx.fillText(line, CANVAS_SIZE / 2, startY + (index * lineHeight));
+                });
+            }
+
+            const link = document.createElement('a');
+            link.download = 'composicao_final.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        };
+        
+        imgEl.src = userImage.src; 
+    }
+</script>
+
+</body>
+</html>
